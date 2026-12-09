@@ -26830,7 +26830,7 @@ Submit with {kind:"submit",expectPage:"last returned page",fields:{"native field
 
 A batch holds 1 through 16 steps, each using the form the step before it returned, so dependent fields require another submit after they appear. A button handler runs before its step's fields are saved, as in the browser: submit the fields it needs in an earlier step. A button without submitOnChange reloads and needs a separate field submission.
 
-The context expires after five minutes or an app reload and keeps no messages or option labels, and of field values only the app's label and each input's default; all callers' contexts together are limited to 96 KiB and eight caller workflows. A page with more than 256 fields or controls, or whose kept descriptors would pass 24 KiB, still runs for the rest of the call that returned it but is not kept for a later call: that step in completed says retained:false, and when it is the last page the result has closed:true, notRetained (the reason and the counts), oversizedNote and compact:true. A compact page lists each control by controlId and title (the title shows a button's current state), plus kind when it is not a button, page for a link, confirmation when it asks before acting, submitOnChange:false and disabled:true where they apply; fields come back as usual without their descriptions, with optionCount in place of a list of more than 32 options (except for a field named in optionsFor), and with valueLength in place of a download-only file's content. A compact reply that would still pass the response limit returns the outcome (success, the app id, completed, the backup, closed, notRetained, compact, the page name and title, localVariablesError, the defaults reports and any label result) with the controls, each title over 64 characters shortened to its first 20 and last 40 (a button's state is at the end of its title), and unsupported; if that does not fit, the same with the defaults reports as defaultsPostedCount and defaultsNotPostedCount; then the outcome with controlIds, a list of the page's controlIds, and unsupported; then that with the counts; then the outcome without controlIds and unsupported; then that with the counts; and last a minimal reply (success, the app id, completed, the backup, closed, notRetained, compact, fieldsNotLanded, labelRestored, the counts, and the error and note, each cut in the middle to about 1000 characters when longer); if even that cannot fit, only each step's kind, the backup key, the label result (labelRestored, fieldsNotLanded), the defaults counts and the short status keys remain. oversizedNote says which, and in the minimal reply responseLimitNote does, with the one-call advice. A reply with only controlIds has no control titles, kinds, link pages, confirmations, disabled flags or submitOnChange flags: read them with hub_get_app_config pageName (a button's state is in its title) before pressing a control that may ask for confirmation. That read returns the whole page and can itself be too large (responseTooLarge), and it accepts only page names of letters, digits and underscores; when its reply has pageNote, the controls shown are another page's, not the one asked for; when it cannot read the page, the page's control states cannot be read through this server, so change that page in the hub's own UI rather than pressing controls whose state is unknown. Send the open, the submits and the Done (or Dones) that save such a page in one call; a call holds at most 16 steps, so a larger change goes in several such calls, each with its own open and Dones. A later submit is refused and says why. Opening another app replaces only that caller's context; reopen the previous app before submitting it again. A native app update or Button Rule creation that writes to the app, a rule document update or a restore drops every caller's context of that app. expectPage guards the caller's latest context, not edits in a browser, so avoid editing concurrently. After an error, completed operations stay and the last can be uncertain: inspect the app and reopen instead of replaying buttons. An error reply, or a reply whose form closed with no page (a Done, navigation or a created child app; a page too large to keep uses the compact steps above), that would pass the response limit gives the defaults reports as defaultsPostedCount and defaultsNotPostedCount, then cuts the middle of the note, then of the error text (the vendor's message is cut only when cutting the note is not enough), then of both, and last becomes the minimal reply (which also keeps partial, remainingSteps, reopenRequired, navigatedAppId, navigatedPage and createdAppId), so completed and remainingSteps always arrive. Terminal navigation closes the context without following redirects; a local link or script navigation to the same app or its direct child returns navigatedAppId and navigatedPage with closed:true, to open separately. No script is evaluated: app JavaScript, custom HTML inputs, external links and other unsupported browser controls are listed in unsupported. Success means the native form operation returned, not that the app's intended runtime behavior was independently verified.'''
+The context expires after five minutes or an app reload and keeps no messages or option labels, and of field values only the app's label and each input's default; all callers' contexts together are limited to 96 KiB and eight caller workflows. A page with more than 256 fields or controls, or whose kept descriptors would pass 24 KiB, still runs for the rest of the call that returned it but is not kept for a later call: that step in completed says retained:false, and when it is the last page the result has closed:true, notRetained (the reason and the counts), oversizedNote and compact:true. A compact page lists each control by controlId and title (the title shows a button's current state), plus kind when it is not a button, page for a link, confirmation when it asks before acting, submitOnChange:false and disabled:true where they apply; fields come back as usual without their descriptions, with optionCount in place of a list of more than 32 options (except for a field named in optionsFor), and with valueLength in place of a download-only file's content. A compact reply that would still pass the response limit returns the outcome (success, the app id, completed, the backup, closed, notRetained, compact, the page name and title, localVariablesError, the defaults reports and any label result) with the controls, each title over 64 characters shortened to its first 20 and last 40 (a button's state is at the end of its title), and unsupported; if that does not fit, the same with the defaults reports as defaultsPostedCount and defaultsNotPostedCount; then the outcome with controlIds, a list of the page's controlIds, and unsupported; then that with the counts; then the outcome without controlIds and unsupported; then that with the counts; and last a minimal reply (success, the app id, completed, the page name, the backup, closed, notRetained, compact, fieldsNotLanded, labelRestored, the counts, and the error and note, each cut in the middle to about 1000 characters when longer); if even that cannot fit (or, for a page too large to keep, the reply cannot be measured), only each step's kind, the page name and backup key (each left out when over 200 characters), the error and note shortened, the label result (labelRestored, fieldsNotLanded), the defaults counts and the short status keys remain. oversizedNote says which, and in the minimal reply responseLimitNote does, with the one-call advice. A reply that ends on a page kept for the next call is shortened too when it would pass the response limit, and its kept context is unchanged, so the next submit works as usual: first the defaults reports become counts, then the whole page comes without its messages, then in compact form (with compact:true, which here does not mean the page was dropped), then that without its messages, each also with the counts when there are defaults reports, and past that it takes the same steps as above, with responseLimitNote (not oversizedNote) saying which and no one-call advice. A reply with only controlIds has no control titles, kinds, link pages, confirmations, disabled flags or submitOnChange flags: read them with hub_get_app_config pageName (a button's state is in its title) before pressing a control that may ask for confirmation. That read returns the whole page and can itself be too large (responseTooLarge), and it accepts only page names of letters, digits and underscores; when its reply has pageNote, the controls shown are another page's, not the one asked for; when it cannot read the page, the page's control states cannot be read through this server, so change that page in the hub's own UI rather than pressing controls whose state is unknown. Send the open, the submits and the Done (or Dones) that save such a page in one call; a call holds at most 16 steps, so a larger change goes in several such calls, each with its own open and Dones. A later submit is refused and says why. Opening another app replaces only that caller's context; reopen the previous app before submitting it again. A native app update or Button Rule creation that writes to the app, a rule document update or a restore drops every caller's context of that app. expectPage guards the caller's latest context, not edits in a browser, so avoid editing concurrently. After an error, completed operations stay and the last can be uncertain: inspect the app and reopen instead of replaying buttons. An error reply, or a reply whose form closed with no page (a Done, navigation or a created child app; a page too large to keep uses the compact steps above), that would pass the response limit gives the defaults reports as defaultsPostedCount and defaultsNotPostedCount, then cuts the middle of the note, then of the error text (the vendor's message is cut only when cutting the note is not enough), then of both, and last becomes the minimal reply (which also keeps partial, remainingSteps, reopenRequired, navigatedAppId, navigatedPage and createdAppId), so completed always arrives, and remainingSteps too when an error stopped the steps (a reply whose steps all ran, including one with a lost label, has no remainingSteps). Terminal navigation closes the context without following redirects; a local link or script navigation to the same app or its direct child returns navigatedAppId and navigatedPage with closed:true, to open separately. No script is evaluated: app JavaScript, custom HTML inputs, external links and other unsupported browser controls are listed in unsupported. Success means the native form operation returned, not that the app's intended runtime behavior was independently verified.'''
 }
 @groovy.transform.Field static final Map NATIVE_FORM_CONTEXTS = new java.util.concurrent.ConcurrentHashMap()
 @groovy.transform.Field static final Map NATIVE_FORM_BUSY = new java.util.concurrent.ConcurrentHashMap()
@@ -27268,6 +27268,10 @@ private Map _nfMaskPage(Map pub, Map pageMask) {
 }
 private Map _nfOversizedReply(Map pub, Map notRetained, List optionsFor) {
     if (!notRetained) return pub
+    _nfCompactPage(pub, optionsFor) + [closed: true, notRetained: notRetained, compact: true,
+           oversizedNote: "This page is too large to keep between calls, so it ran within this call only. To change it: ${_nfOneCallAdvice()}".toString()]
+}
+private Map _nfCompactPage(Map pub, List optionsFor) {
     pub.controls = pub.controls.collect { Map control ->
         Map out = [controlId: control.controlId, title: control.title]
         if (control.kind != 'button') out.kind = control.kind
@@ -27288,28 +27292,65 @@ private Map _nfOversizedReply(Map pub, Map notRetained, List optionsFor) {
         }
         out
     })
-    pub + [closed: true, notRetained: notRetained, compact: true,
-           oversizedNote: "This page is too large to keep between calls, so it ran within this call only. To change it: ${_nfOneCallAdvice()}".toString()]
+    pub
 }
 private Map _nfFitReply(Map result, String idKey) {
+    try { return _nfFitReplyUnguarded(result, idKey, false, false) }
+    catch (Exception unmeasured) { return _nfLastResort(result, idKey, 'This reply could not be measured against the response limit, so it keeps only') }
+}
+private Map _nfFitReplyUnguarded(Map result, String idKey, boolean redacted, boolean knownOver) {
+    if (!redacted && _redactsAccessTokens()) result = _redactAccessTokens(result)
     int budget = _nfReplyBudget()
-    if (_toolResultEnvelopeBytes(result) <= budget) return result
+    if (!knownOver && _toolResultEnvelopeBytes(result) <= budget) return result
     Map outcome = result.findAll { k, v -> k in ['success', idKey, 'completed', 'backup', 'closed', 'notRetained', 'compact', 'page', 'localVariablesError', 'defaultsPosted', 'defaultsNotPosted', 'labelRestored', 'note', 'fieldsNotLanded', 'error'] }
     Map titled = [controls: result.controls.collect { Map control ->
         control.title instanceof CharSequence ? control + [title: _cutTextMiddle(control.title, 20, 40, 4, '...')] : control
     }, unsupported: result.unsupported]
     Map ids = [controlIds: result.controls*.controlId, unsupported: result.unsupported]
-    String shortened = "${result.oversizedNote} The page is too large to show within the response limit, so this reply leaves out its fields and messages and shortens each control title over 64 characters to its first 20 and last 40".toString()
-    String note = "${result.oversizedNote} The page is too large to show within the response limit, so this reply leaves out its fields, its messages and each control's title, kind, link page, confirmation, disabled flag and submitOnChange flag".toString()
+    String noteKey = result.oversizedNote ? 'oversizedNote' : 'responseLimitNote'
+    String lead = result.oversizedNote ?: 'This page is kept for the next call.'
+    String shortened = "${lead} The page is too large to show within the response limit, so this reply leaves out its fields and messages and shortens each control title over 64 characters to its first 20 and last 40".toString()
+    String note = "${lead} The page is too large to show within the response limit, so this reply leaves out its fields, its messages and each control's title, kind, link page, confirmation, disabled flag and submitOnChange flag".toString()
     String ran = '; the steps listed in completed ran.'
     List candidates = [
-        outcome + titled + [oversizedNote: "${shortened}${ran}".toString()],
-        _nfCountDefaults(outcome) + titled + [oversizedNote: "${shortened}, and gives the defaults reports as counts${ran}".toString()],
-        outcome + ids + [oversizedNote: "${note}, and lists only its controlIds${ran}".toString()],
-        _nfCountDefaults(outcome) + ids + [oversizedNote: "${note}, lists only its controlIds and gives the defaults reports as counts${ran}".toString()],
-        outcome + [oversizedNote: "${note}, even its controlIds and unsupported${ran}".toString()],
-        _nfCountDefaults(outcome) + [oversizedNote: "${note}, even its controlIds and unsupported, and gives the defaults reports as counts${ran}".toString()]]
+        outcome + titled + [(noteKey): "${shortened}${ran}".toString()],
+        _nfCountDefaults(outcome) + titled + [(noteKey): "${shortened}, and gives the defaults reports as counts${ran}".toString()],
+        outcome + ids + [(noteKey): "${note}, and lists only its controlIds${ran}".toString()],
+        _nfCountDefaults(outcome) + ids + [(noteKey): "${note}, lists only its controlIds and gives the defaults reports as counts${ran}".toString()],
+        outcome + [(noteKey): "${note}, even its controlIds and unsupported${ran}".toString()],
+        _nfCountDefaults(outcome) + [(noteKey): "${note}, even its controlIds and unsupported, and gives the defaults reports as counts${ran}".toString()]]
     candidates.find { _toolResultEnvelopeBytes(it) <= budget } ?: _nfMinimalReply(result, idKey)
+}
+private Map _nfFitRetained(Map result, String idKey, List optionsFor) {
+    Map progress = [over: false]
+    try { return _nfFitRetainedUnguarded(result, idKey, optionsFor, progress) }
+    catch (Exception unmeasured) {
+        return progress.over ? _nfLastResort(result, idKey, 'This reply could not be fitted to the response limit, so it keeps only') : result
+    }
+}
+private Map _nfFitRetainedUnguarded(Map result, String idKey, List optionsFor, Map progress) {
+    if (_redactsAccessTokens()) result = _redactAccessTokens(result)
+    int budget = _nfReplyBudget()
+    if (_toolResultEnvelopeBytes(result) <= budget) return result
+    progress.over = true
+    boolean reports = result.containsKey('defaultsPosted') || result.containsKey('defaultsNotPosted')
+    String kept = 'This page is kept for the next call, but this reply would pass the response limit, so it'
+    String counts = ' and the defaults reports as counts'
+    Map unmessaged = result.findAll { k, v -> k != 'messages' }
+    Map compactPage = _nfCompactPage(new LinkedHashMap(result), optionsFor) + [compact: true]
+    Map quiet = compactPage.findAll { k, v -> k != 'messages' }
+    String unmessagedNote = "${kept} leaves out the page's messages".toString()
+    String compactNote = "${kept} gives the page in compact form (no field descriptions, long option lists or download contents; each control keeps only what a caller needs)".toString()
+    String quietNote = "${compactNote}, without its messages".toString()
+    boolean messages = result.messages instanceof List && !result.messages.isEmpty()
+    List candidates = (reports ? [_nfCountDefaults(result) + [responseLimitNote: "${kept} gives the defaults reports as counts.".toString()]] : []) +
+        (messages ? [unmessaged + [responseLimitNote: "${unmessagedNote}.".toString()]] : []) +
+        (messages && reports ? [_nfCountDefaults(unmessaged) + [responseLimitNote: "${unmessagedNote} and gives the defaults reports as counts.".toString()]] : []) +
+        [compactPage + [responseLimitNote: "${compactNote}.".toString()]] +
+        (reports ? [_nfCountDefaults(compactPage) + [responseLimitNote: "${compactNote}${counts}.".toString()]] : []) +
+        (messages ? [quiet + [responseLimitNote: "${quietNote}.".toString()]] : []) +
+        (messages && reports ? [_nfCountDefaults(quiet) + [responseLimitNote: "${quietNote}${counts}.".toString()]] : [])
+    candidates.find { _toolResultEnvelopeBytes(it) <= budget } ?: _nfFitReplyUnguarded(quiet, idKey, true, true)
 }
 private int _nfReplyBudget() { _responseSizeLimitBytes() - 2048 }
 private Map _nfCountDefaults(Map reply) {
@@ -27324,12 +27365,24 @@ private Map _nfMinimalReply(Map result, String idKey) {
     List shortened = texts.findAll { k, v -> (v ?: '').count(cutMark) > (result.get(k)?.toString() ?: '').count(cutMark) }.keySet().toList()
     String what = shortened ? ", and shortens the ${shortened.join(' and ')}" : ''
     Map minimal = _nfCountDefaults(result.findAll { k, v -> k in ['success', idKey, 'partial', 'completed', 'remainingSteps', 'reopenRequired', 'backup', 'closed', 'notRetained', 'compact', 'fieldsNotLanded', 'labelRestored', 'navigatedAppId', 'navigatedPage', 'createdAppId', 'defaultsPosted', 'defaultsNotPosted'] }) +
-        texts + [responseLimitNote: "Even the outcome is too long for the response limit, so this reply leaves out its page and other notes${what}; the steps listed in completed ran. Inspect the app before acting again.${advice}".toString()]
+        (result.page instanceof Map && result.page.name != null ? [page: [name: result.page.name]] : [:]) +
+        texts + [responseLimitNote: "Even the outcome is too long for the response limit, so this reply leaves out ${result.page instanceof Map ? "the page's title and content and " : ''}any other notes${what}; the steps listed in completed ran. Inspect the app before acting again.${advice}".toString()]
     if (_toolResultEnvelopeBytes(minimal) <= _nfReplyBudget()) return minimal
-    Map lastResort = _nfCountDefaults(result.findAll { k, v -> k in ['success', idKey, 'partial', 'remainingSteps', 'reopenRequired', 'closed', 'createdAppId', 'navigatedAppId', 'navigatedPage', 'labelRestored', 'fieldsNotLanded', 'defaultsPosted', 'defaultsNotPosted'] })
-    lastResort + [completed: (result.completed ?: []).collect { [kind: it.kind] }] +
-        (result.backup instanceof Map && result.backup.backupKey instanceof CharSequence ? [backup: [backupKey: result.backup.backupKey.toString().take(200)]] : [:]) +
-        [responseLimitNote: 'Even the minimal reply is too long for the response limit, so this reply keeps only the kind of each step that ran, the backup key, the label result, the defaults counts and the short status keys. Inspect the app before acting again.']
+    _nfLastResort(result, idKey, 'Even the minimal reply is too long for the response limit, so this reply keeps only')
+}
+private Map _nfLastResort(Map result, String idKey, String why) {
+    Closure usable = { v -> v instanceof CharSequence && v.length() <= 200 ? v.toString() : null }
+    String pageName = usable(result.page instanceof Map ? result.page.name : null)
+    String backupKey = usable(result.backup instanceof Map ? result.backup.backupKey : null)
+    String navigatedPage = usable(result.navigatedPage)
+    Map texts = ['error', 'note'].findAll { result.get(it) != null }.collectEntries { [(it): _cutTextMiddle(result.get(it), 700, 300, 0)] }
+    List kept = ['the kind of each step that ran'] + (pageName ? ['the page name'] : []) + (backupKey ? ['the backup key'] : []) +
+        (texts ? ["the ${texts.keySet().join(' and ')}, shortened".toString()] : []) + ['the label result', 'the defaults counts and the short status keys']
+    String advice = result.oversizedNote ? " This page is too large to keep between calls; to change it: ${_nfOneCallAdvice()}" : ''
+    _nfCountDefaults(result.findAll { k, v -> k in ['success', idKey, 'partial', 'remainingSteps', 'reopenRequired', 'closed', 'notRetained', 'compact', 'createdAppId', 'navigatedAppId', 'labelRestored', 'fieldsNotLanded', 'defaultsPosted', 'defaultsNotPosted'] }) +
+        [completed: (result.completed ?: []).collect { Map step -> [kind: step.kind] + (step.retained == false ? [retained: false] : [:]) }] +
+        (navigatedPage ? [navigatedPage: navigatedPage] : [:]) + (pageName ? [page: [name: pageName]] : [:]) + (backupKey ? [backup: [backupKey: backupKey]] : [:]) + texts +
+        [responseLimitNote: "${why} ${kept.join(', ')}. Inspect the app before acting again.${advice}".toString()]
 }
 private Map _nfBackup(Long id, def nativeApp, String page) {
     boolean builtIn = nativeApp?.appType?.namespace == 'hubitat'
@@ -27342,6 +27395,7 @@ private Map _nfFitPageless(Map result, String idKey) {
     try { return _nfFitPagelessUnguarded(result, idKey) } catch (Exception unmeasured) { return result }
 }
 private Map _nfFitPagelessUnguarded(Map result, String idKey) {
+    if (_redactsAccessTokens()) result = _redactAccessTokens(result)
     int budget = _nfReplyBudget()
     if (_toolResultEnvelopeBytes(result) <= budget) return result
     Map counted = _nfCountDefaults(result)
@@ -27562,7 +27616,7 @@ Map toolCallAppForm(Map args, String toolName = 'hub_set_native_app') {
             }
         }
         Map result = [success: true, (idKey): id, completed: completed, backup: backup] + _nfDefaultsReport(defaultsPosted, defaultsNotPosted) + (navigation ? [navigatedAppId: navigation.appId, navigatedPage: navigation.page] : [:]) + (createdId == null ? [:] : [createdAppId: createdId]) + (context ? _nfOversizedReply(_nfMaskPage(_nfPublic(context, optionsFor), _nfPageMask(id, nativeApp, pageLock, context, pageSettings)), notRetained, optionsFor) : [closed: true]) + _nfLabelReport(labelOutcome)
-        context ? (notRetained ? _nfFitReply(result, idKey) : result) : _nfFitPageless(result, idKey)
+        context ? (notRetained ? _nfFitReply(result, idKey) : _nfFitRetained(result, idKey, optionsFor)) : _nfFitPageless(result, idKey)
     } catch (Exception failure) {
         if (attempted) { NATIVE_FORM_CONTEXTS.remove(key); NATIVE_FORM_OVERSIZED.remove(key) }
         String error
